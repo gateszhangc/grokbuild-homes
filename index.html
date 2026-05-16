@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grok Build — A New Coding Agent CLI from xAI</title>
+  <meta name="description" content="Grok Build is a powerful new coding agent and CLI for professional software engineering. Plan, review, approve — runs right from your terminal with subagent parallelism, headless mode, and full ACP support." />
+  <meta name="keywords" content="Grok Build, xAI, coding agent, CLI, terminal AI, software engineering, grok build cli, AI coding assistant, subagents, headless mode, ACP" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="xAI" />
+  <link rel="canonical" href="https://grok.build" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Grok Build — A New Coding Agent CLI from xAI" />
+  <meta property="og:description" content="Grok Build is a powerful new coding agent and CLI for professional software engineering. Plan, review, approve — runs right from your terminal." />
+  <meta property="og:url" content="https://grok.build" />
+  <meta property="og:image" content="https://grok.build/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Grok Build — A New Coding Agent CLI from xAI" />
+  <meta name="twitter:description" content="Grok Build is a powerful new coding agent and CLI for professional software engineering. Plan, review, approve — runs right from your terminal." />
+  <meta name="twitter:image" content="https://grok.build/og-image.png" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface-hover: #1a1a28;
+      --border: #1e1e30;
+      --text: #e8e8f0;
+      --text-secondary: #8888a0;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --purple: #a855f7;
+      --success: #22c55e;
+      --warning: #eab308;
+      --code-bg: #0d0d14;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Ambient glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(99, 102, 241, 0.04) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 80%, rgba(168, 85, 247, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---- Nav ---- */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      max-width: 100%;
+      /* override .container constraints */
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    nav > .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    body { padding-top: 80px; }
+
+    @media (max-width: 768px) {
+      nav { padding: 12px 16px; }
+      nav > .nav-inner { flex-direction: column; gap: 12px; }
+      body { padding-top: 120px; }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .logo img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff !important;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      font-size: 13px !important;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* ---- Hero ---- */
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 40px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .hero-code {
+      margin-top: 48px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .code-block code {
+      font-family: "SF Mono", "Fira Code", "Fira Mono", monospace;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .code-block .copy-btn {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .code-block .copy-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    /* ---- Terminal Mock ---- */
+    .terminal-section {
+      padding: 40px 0 80px;
+    }
+
+    .terminal {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      max-width: 800px;
+      margin: 0 auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .terminal-dot.red { background: #ff5f57; }
+    .terminal-dot.yellow { background: #febc2e; }
+    .terminal-dot.green { background: #28c840; }
+
+    .terminal-path {
+      color: var(--text-secondary);
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 12px;
+      margin-left: 12px;
+    }
+
+    .terminal-body {
+      padding: 20px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      min-height: 240px;
+      color: var(--text);
+    }
+
+    .terminal-line { display: flex; gap: 8px; }
+    .terminal-prompt { color: var(--accent); }
+    .terminal-cursor { animation: blink 1s step-end infinite; color: var(--text); }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .terminal-output { color: var(--text-secondary); }
+    .terminal-output .green { color: var(--success); }
+    .terminal-output .dim { color: #555; }
+
+    .terminal-spinner {
+      display: inline-block;
+      animation: spin 1.2s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .terminal-inset {
+      padding-left: 20px;
+      border-left: 2px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .terminal-agent {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--purple);
+      font-weight: 500;
+    }
+
+    .terminal-agent .explore {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* ---- Features ---- */
+    .features {
+      padding: 80px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-label {
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .features h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .features > .container > p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      max-width: 560px;
+      margin-bottom: 56px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* ---- Ecosystem ---- */
+    .ecosystem {
+      padding: 80px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .ecosystem h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .ecosystem > .container > p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      max-width: 560px;
+      margin-bottom: 48px;
+    }
+
+    .ecosystem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .eco-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    .eco-tag:hover {
+      border-color: var(--accent);
+    }
+
+    /* ---- CTA / Footer ---- */
+    .cta-section {
+      padding: 80px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      color: var(--text-secondary);
+      font-size: 16px;
+      max-width: 520px;
+      margin: 0 auto 36px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+    }
+
+    footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    footer p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    footer a:hover { color: var(--text); }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 768px) {
+      .nav-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
+      .hero { padding: 60px 0 40px; }
+      .features { padding: 48px 0; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">
+        <img src="logo.svg" alt="Grok Build" width="36" height="36" />
+        Grok Build
+      </div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="https://x.ai/news/grok-build-cli" target="_blank" rel="noopener">News</a>
+        <a href="https://grok.com/supergrok" target="_blank" rel="noopener" class="nav-cta">Upgrade to Heavy</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Early Beta — SuperGrok Heavy
+    </div>
+    <h1>
+      Build faster with<br />
+      <span class="highlight">Grok Build</span>
+    </h1>
+    <p>
+      A powerful new coding agent that runs right from your terminal.
+      Plan, review, approve — with subagents that work in parallel.
+    </p>
+    <div class="hero-actions">
+      <a href="https://mirofish.my/" class="btn-primary" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        Install Grok Build
+      </a>
+      <a href="#features" class="btn-secondary">
+        Learn more
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      </a>
+    </div>
+    <div class="hero-code">
+      <div class="code-block">
+        <code>curl -fsSL https://x.ai/cli/install.sh | bash</code>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('curl -fsSL https://x.ai/cli/install.sh | bash')">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Terminal Mock -->
+  <section class="terminal-section container">
+    <div class="terminal">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span class="terminal-path">~/project — grok-build</span>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line">
+          <span class="terminal-prompt">❯</span>
+          <span>think through the architecture before writing code</span>
+        </div>
+        <div class="terminal-line">
+          <span class="terminal-prompt">◆</span>
+          <span>Thought for 3.2s</span>
+        </div>
+        <div class="terminal-inset">
+          <div class="terminal-output dim">I'll analyze the requirements and propose a plan.</div>
+          <div class="terminal-output dim">1. Set up project structure</div>
+          <div class="terminal-output dim">2. Implement core data layer</div>
+          <div class="terminal-output dim">3. Build API endpoints</div>
+          <div class="terminal-output dim">4. Wire up frontend components</div>
+        </div>
+        <br />
+        <div class="terminal-line">
+          <span class="terminal-prompt">❯</span>
+          <span>launch subagents to explore the checkout flow</span>
+        </div>
+        <br />
+        <div class="terminal-line">
+          <span class="terminal-agent">
+            <span class="terminal-spinner">&#9696;</span> explore
+            <span class="explore">explore</span>
+            Explore checkout flow
+          </span>
+        </div>
+        <div class="terminal-line">
+          <span class="terminal-agent">
+            <span class="terminal-spinner">&#9696;</span> explore
+            <span class="explore">explore</span>
+            Explore infra and CI
+          </span>
+        </div>
+        <div class="terminal-line">
+          <span class="terminal-agent">
+            <span class="terminal-spinner">&#9696;</span> explore
+            <span class="explore">explore</span>
+            Explore pricing engine
+          </span>
+        </div>
+        <br />
+        <div class="terminal-line">
+          <span class="terminal-prompt">❯</span>
+          <span>approve <span class="terminal-output dim" style="color:var(--text)">all proposed changes</span></span>
+        </div>
+        <div class="terminal-line">
+          <span class="terminal-output green">&#10003; Merged 12 files across 4 agents</span>
+          <span class="terminal-cursor">&#9608;</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="features">
+    <div class="container">
+      <div class="section-label">Features</div>
+      <h2>Built for professional engineering</h2>
+      <p>Grok Build brings agentic AI to your terminal with a workflow that matches how experienced developers think.</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <h3>Plan, review, approve</h3>
+          <p>Start in plan mode for complex tasks. Review each step, comment on individual changes, or rewrite the entire plan before execution begins.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <h3>Works with your setup</h3>
+          <p>Your AGENTS.md, plugins, hooks, skills, and MCP servers all work out of the box. Start Grok Build in your repo and it picks up your conventions instantly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Parallel subagents</h3>
+          <p>Delegate work to specialized subagents that explore and execute in parallel. Launch subagents in isolated worktrees for safer large-scale refactoring.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Headless automation</h3>
+          <p>Headless mode (<code>-p</code>) runs agents inside scripts and automations. Full ACP support lets you build your own bots and agent orchestration apps.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3>Clean diffs, every change</h3>
+          <p>Once a plan is approved, every change shows up as a clean diff. Review, accept, or reject each modification with full visibility into what changed.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3>Send feedback instantly</h3>
+          <p>Type <code>/feedback</code> in the CLI to send bugs, feature requests, and reactions straight to the xAI team. Your input shapes the roadmap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ecosystem -->
+  <section id="ecosystem" class="ecosystem">
+    <div class="container">
+      <div class="section-label">Ecosystem</div>
+      <h2>Drop-in compatibility</h2>
+      <p>Everything you already use works with Grok Build. No migration. No friction.</p>
+      <div class="ecosystem-grid">
+        <div class="eco-tag">AGENTS.md</div>
+        <div class="eco-tag">Plugins</div>
+        <div class="eco-tag">Hooks</div>
+        <div class="eco-tag">Skills</div>
+        <div class="eco-tag">MCP Servers</div>
+        <div class="eco-tag">Marketplace</div>
+        <div class="eco-tag">Browser Review</div>
+        <div class="eco-tag">Worktrees</div>
+        <div class="eco-tag">Headless Mode</div>
+        <div class="eco-tag">ACP Protocol</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section container">
+    <h2>Try Grok Build today</h2>
+    <p>
+      Early beta is available now for SuperGrok Heavy subscribers.
+      Install with a single command and start building.
+    </p>
+    <a href="https://mirofish.my/" class="btn-primary" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      Install Grok Build
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 xAI. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="https://x.ai" target="_blank" rel="noopener">x.ai</a>
+        <a href="https://grok.com" target="_blank" rel="noopener">Grok</a>
+        <a href="https://x.ai/news/grok-build-cli" target="_blank" rel="noopener">News</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

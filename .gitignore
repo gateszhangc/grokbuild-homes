@@ -1,0 +1,24 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-workspace
+
+# Build artifacts
+dist/
+build/
+*.log
+
+# Node
+node_modules/
+
+# Env
+.env
+.env.local
